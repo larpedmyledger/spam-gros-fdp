@@ -150,7 +150,39 @@ body {
 
 .btn:hover { filter: brightness(1.08); }
 .btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+
+.btn--secondary {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+.btn--danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+.row .field { flex: 1; }
+.row .btn { flex: 1; margin-top: 0; }
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
 
 .btn__spinner {
   display: none;

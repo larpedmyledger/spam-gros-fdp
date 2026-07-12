@@ -61,6 +61,29 @@
             <span class="btn__label">Send</span>
             <span class="btn__spinner" aria-hidden="true"></span>
           </button>
+
+          <div class="divider"><span>Bounded test run</span></div>
+
+          <div class="row">
+            <label class="field">
+              <span class="field__label">Count (max 20)</span>
+              <input id="count" type="number" min="1" max="20" value="5" />
+            </label>
+            <label class="field">
+              <span class="field__label">Delay ms (min 500)</span>
+              <input id="delay" type="number" min="500" step="100" value="1000" />
+            </label>
+          </div>
+
+          <div class="row">
+            <button id="start-btn" type="button" class="btn btn--secondary">
+              <span class="btn__label">Start</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+            <button id="stop-btn" type="button" class="btn btn--danger" disabled>
+              Stop
+            </button>
+          </div>
         </form>
       </section>
 
