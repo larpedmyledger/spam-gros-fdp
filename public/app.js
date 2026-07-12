@@ -5,8 +5,8 @@ const stopBtn = document.getElementById("stop-btn");
 const clearBtn = document.getElementById("clear-btn");
 const consoleEl = document.getElementById("console");
 
-const MAX_COUNT = 20;
-const MIN_DELAY = 500;
+const MAX_COUNT = 1000000;
+const MIN_DELAY = 1;
 let running = false;
 let cancelRun = false;
 
