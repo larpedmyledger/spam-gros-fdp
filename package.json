@@ -1,0 +1,10 @@
+{
+  "name": "api-submit-webapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web app with a form that POSTs email/phone/pseudo to an API, with a modern console output.",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  }
+}

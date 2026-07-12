@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Submit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <section class="panel form-panel">
+        <header class="panel__header">
+          <div class="dot"></div>
+          <h1>Submit Request</h1>
+        </header>
+
+        <form id="submit-form" class="form" autocomplete="off">
+          <label class="field">
+            <span class="field__label">Email</span>
+            <input
+              id="email"
+              name="email"
+              type="text"
+              placeholder="user@example.keh"
+              value="user@example.keh"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Phone</span>
+            <input
+              id="phone"
+              name="phone"
+              type="text"
+              placeholder="0635345383"
+              value="0635345383"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Pseudo</span>
+            <input
+              id="pseudo"
+              name="pseudo"
+              type="text"
+              placeholder="user"
+              value="user"
+              required
+            />
+          </label>
+
+          <button id="send-btn" type="submit" class="btn">
+            <span class="btn__label">Send</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+      </section>
+
+      <section class="panel console-panel">
+        <header class="panel__header">
+          <div class="dots">
+            <span class="traffic red"></span>
+            <span class="traffic yellow"></span>
+            <span class="traffic green"></span>
+          </div>
+          <h2>Console</h2>
+          <button id="clear-btn" class="ghost-btn" type="button">Clear</button>
+        </header>
+        <div id="console" class="console" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
