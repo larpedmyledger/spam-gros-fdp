@@ -3,104 +3,312 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>API Submit</title>
+    <title>Verdex — Fast, Secure Crypto Exchange</title>
+    <meta
+      name="description"
+      content="Verdex is a fast, low-fee crypto exchange. Swap BTC, ETH, USDT and more in minutes with live rates and a transparent fee."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0f0c'/%3E%3Cpath d='M9 20l7-11 7 11' fill='none' stroke='%2334d17e' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
   </head>
   <body>
-    <div class="app">
-      <section class="panel form-panel">
-        <header class="panel__header">
-          <div class="dot"></div>
-          <h1>Submit Request</h1>
-        </header>
+    <div class="glow glow--one" aria-hidden="true"></div>
+    <div class="glow glow--two" aria-hidden="true"></div>
 
-        <form id="submit-form" class="form" autocomplete="off">
-          <label class="field">
-            <span class="field__label">Email</span>
-            <input
-              id="email"
-              name="email"
-              type="text"
-              placeholder="user@example.keh"
-              value="user@example.keh"
-              required
-            />
-          </label>
+    <!-- Header -->
+    <header class="nav">
+      <div class="container nav__inner">
+        <a href="#top" class="brand" aria-label="Verdex home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28">
+              <path
+                d="M9 20l7-11 7 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand__name">Verdex</span>
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <a href="#how">How it works</a>
+          <a href="#calculator">Calculator</a>
+          <a href="#features">Why Verdex</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a href="#calculator" class="btn btn--primary btn--sm">Start a swap</a>
+      </div>
+    </header>
 
-          <label class="field">
-            <span class="field__label">Phone</span>
-            <input
-              id="phone"
-              name="phone"
-              type="text"
-              placeholder="0635345383"
-              value="0635345383"
-              required
-            />
-          </label>
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero container">
+        <div class="hero__copy">
+          <span class="pill">
+            <span class="pill__dot"></span> Live rates · Updated every 30s
+          </span>
+          <h1 class="hero__title">
+            Swap crypto in minutes,<br />
+            <span class="text-gradient">not business days.</span>
+          </h1>
+          <p class="hero__sub">
+            Verdex is a fast, non-custodial-style exchange demo. Convert
+            Bitcoin, Ethereum, USDT and more at transparent live rates with a
+            single flat fee — no hidden spread, no surprises.
+          </p>
+          <div class="hero__cta">
+            <a href="#calculator" class="btn btn--primary">Calculate a swap</a>
+            <a href="#how" class="btn btn--ghost">See how it works</a>
+          </div>
+          <ul class="hero__badges">
+            <li><span class="check">✓</span> Flat 0.5% fee</li>
+            <li><span class="check">✓</span> 60+ assets</li>
+            <li><span class="check">✓</span> Live market pricing</li>
+          </ul>
+        </div>
 
-          <label class="field">
-            <span class="field__label">Pseudo</span>
-            <input
-              id="pseudo"
-              name="pseudo"
-              type="text"
-              placeholder="user"
-              value="user"
-              required
-            />
-          </label>
+        <!-- Hero swap card -->
+        <div class="swap-card" id="swap">
+          <div class="swap-card__head">
+            <span>Quick swap</span>
+            <span class="swap-card__rate" id="heroRate">—</span>
+          </div>
 
-          <button id="send-btn" type="submit" class="btn">
-            <span class="btn__label">Send</span>
-            <span class="btn__spinner" aria-hidden="true"></span>
+          <div class="field">
+            <label class="field__label">You send</label>
+            <div class="field__row">
+              <input
+                id="fromAmount"
+                class="field__input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                value="0.5"
+                aria-label="Amount to send"
+              />
+              <select id="fromCoin" class="field__select" aria-label="Currency to send"></select>
+            </div>
+          </div>
+
+          <button id="swapDirection" class="swap-toggle" aria-label="Swap direction" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
+            </svg>
           </button>
 
-          <div class="divider"><span>Bounded test run</span></div>
-
-          <div class="row">
-            <label class="field">
-              <span class="field__label">Count (max 20)</span>
-              <input id="count" type="number" min="1" max="9999999" value="5" />
-            </label>
-            <label class="field">
-              <span class="field__label">Delay ms (min 500)</span>
-              <input id="delay" type="number" min="500" step="100" value="1000" />
-            </label>
+          <div class="field">
+            <label class="field__label">You receive (est.)</label>
+            <div class="field__row">
+              <input
+                id="toAmount"
+                class="field__input"
+                type="number"
+                readonly
+                value="0"
+                aria-label="Amount to receive"
+              />
+              <select id="toCoin" class="field__select" aria-label="Currency to receive"></select>
+            </div>
           </div>
 
-          <div class="row">
-            <button id="start-btn" type="button" class="btn btn--secondary">
-              <span class="btn__label">Start</span>
-              <span class="btn__spinner" aria-hidden="true"></span>
-            </button>
-            <button id="stop-btn" type="button" class="btn btn--danger" disabled>
-              Stop
-            </button>
-          </div>
-        </form>
+          <p class="swap-card__meta" id="swapMeta">Enter an amount to see your quote.</p>
+          <a href="#calculator" class="btn btn--primary btn--block">Continue</a>
+          <p class="swap-card__note">Demo pricing via public market data. No real funds move.</p>
+        </div>
       </section>
 
-      <section class="panel console-panel">
-        <header class="panel__header">
-          <div class="dots">
-            <span class="traffic red"></span>
-            <span class="traffic yellow"></span>
-            <span class="traffic green"></span>
-          </div>
-          <h2>Console</h2>
-          <button id="clear-btn" class="ghost-btn" type="button">Clear</button>
-        </header>
-        <div id="console" class="console" aria-live="polite"></div>
+      <!-- Stats -->
+      <section class="stats container" aria-label="Platform stats">
+        <div class="stat"><span class="stat__num">0.5%</span><span class="stat__label">Flat fee per swap</span></div>
+        <div class="stat"><span class="stat__num">60+</span><span class="stat__label">Supported assets</span></div>
+        <div class="stat"><span class="stat__num">~2 min</span><span class="stat__label">Avg. completion</span></div>
+        <div class="stat"><span class="stat__num">24/7</span><span class="stat__label">Live pricing</span></div>
       </section>
-    </div>
 
-    <script src="/app.js"></script>
+      <!-- How it works -->
+      <section class="section container" id="how">
+        <div class="section__head">
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps, no account maze</h2>
+          <p>Pick your pair, lock a live rate, and receive your funds. That's the whole flow.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step__num">1</span>
+            <h3>Choose your pair</h3>
+            <p>Select what you're sending and what you want to receive. Verdex quotes a live rate pulled from real market data.</p>
+          </article>
+          <article class="step">
+            <span class="step__num">2</span>
+            <h3>Lock your rate</h3>
+            <p>Review the estimate and the flat 0.5% fee up front. The quote is transparent — the amount you see is the amount you get.</p>
+          </article>
+          <article class="step">
+            <span class="step__num">3</span>
+            <h3>Receive your crypto</h3>
+            <p>Send to the generated deposit address and your converted funds are on their way, typically within a couple of minutes.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Calculator -->
+      <section class="section section--alt" id="calculator">
+        <div class="container">
+          <div class="section__head">
+            <span class="eyebrow">Exchange calculator</span>
+            <h2>Calculate your return</h2>
+            <p>Live market rates with a transparent flat fee. Adjust the amount and pair to see exactly what you'd receive.</p>
+          </div>
+
+          <div class="calc">
+            <div class="calc__panel">
+              <div class="field">
+                <label class="field__label">You send</label>
+                <div class="field__row">
+                  <input id="calcFromAmount" class="field__input" type="number" inputmode="decimal" min="0" value="1000" />
+                  <select id="calcFromCoin" class="field__select"></select>
+                </div>
+                <div class="chips" id="calcChips">
+                  <button type="button" data-amt="100">100</button>
+                  <button type="button" data-amt="500">500</button>
+                  <button type="button" data-amt="1000">1,000</button>
+                  <button type="button" data-amt="5000">5,000</button>
+                </div>
+              </div>
+
+              <button id="calcSwapDirection" class="swap-toggle swap-toggle--inline" aria-label="Swap direction" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
+                </svg>
+                <span>Switch</span>
+              </button>
+
+              <div class="field">
+                <label class="field__label">You receive (est.)</label>
+                <div class="field__row">
+                  <input id="calcToAmount" class="field__input" type="number" readonly value="0" />
+                  <select id="calcToCoin" class="field__select"></select>
+                </div>
+              </div>
+            </div>
+
+            <aside class="calc__summary">
+              <h3>Your quote</h3>
+              <dl class="quote">
+                <div><dt>Rate</dt><dd id="qRate">—</dd></div>
+                <div><dt>Network / service fee (0.5%)</dt><dd id="qFee">—</dd></div>
+                <div><dt>You send</dt><dd id="qSend">—</dd></div>
+                <div class="quote__total"><dt>You receive</dt><dd id="qReceive">—</dd></div>
+              </dl>
+              <p class="calc__updated" id="calcUpdated">Fetching live rates…</p>
+              <a href="#" class="btn btn--primary btn--block" id="startSwapBtn">Start this swap</a>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section container" id="features">
+        <div class="section__head">
+          <span class="eyebrow">Why Verdex</span>
+          <h2>Built for speed and clarity</h2>
+          <p>Everything you'd want from a modern exchange, without the clutter.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="feature__icon">⚡</div>
+            <h3>Fast settlement</h3>
+            <p>Most swaps complete in around two minutes once your deposit confirms.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">🔒</div>
+            <h3>Transparent fees</h3>
+            <p>One flat 0.5% fee shown before you commit. No hidden spread baked into the rate.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">📈</div>
+            <h3>Real market rates</h3>
+            <p>Pricing is pulled from live public market data and refreshed continuously.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">🌱</div>
+            <h3>60+ assets</h3>
+            <p>Swap across major coins and stablecoins from a single, simple interface.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section section--alt" id="faq">
+        <div class="container container--narrow">
+          <div class="section__head">
+            <span class="eyebrow">FAQ</span>
+            <h2>Common questions</h2>
+          </div>
+          <div class="faq" id="faqList">
+            <details class="faq__item">
+              <summary>What is Verdex?</summary>
+              <p>Verdex is a demonstration crypto-exchange interface with a working live-rate swap calculator. It shows how a fast, low-fee exchange flow can look and feel. It's a front-end demo and does not move real funds.</p>
+            </details>
+            <details class="faq__item">
+              <summary>How are rates calculated?</summary>
+              <p>The calculator fetches live USD prices for each asset from a public market-data API and derives the cross rate between your two selected coins, then applies the flat 0.5% service fee to the output.</p>
+            </details>
+            <details class="faq__item">
+              <summary>What fee does Verdex charge?</summary>
+              <p>A single flat 0.5% fee on the received amount, shown up front in the quote panel. The rate you see is the rate you get — there's no hidden markup baked into the exchange rate.</p>
+            </details>
+            <details class="faq__item">
+              <summary>Which coins are supported?</summary>
+              <p>The demo includes major assets like BTC, ETH, USDT, USDC, BNB, SOL, XRP and more. A production build could extend this to 60+ assets using the same pricing source.</p>
+            </details>
+            <details class="faq__item">
+              <summary>How long does a swap take?</summary>
+              <p>In a live deployment, most swaps settle in roughly two minutes after the incoming deposit is confirmed on-chain. Times vary with network congestion.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta container">
+        <div class="cta__card">
+          <h2>Ready to swap?</h2>
+          <p>Run the numbers on your pair and see your exact return in seconds.</p>
+          <a href="#calculator" class="btn btn--primary">Open the calculator</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="footer__brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24">
+              <path d="M9 20l7-11 7 11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand__name">Verdex</span>
+        </div>
+        <p class="footer__note">
+          Demo project. Not financial advice and not a live financial service — no real funds are exchanged.
+        </p>
+        <p class="footer__copy">© <span id="year"></span> Verdex. Built as a design demo.</p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
   </body>
 </html>
