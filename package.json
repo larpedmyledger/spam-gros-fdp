@@ -1,8 +1,8 @@
 {
-  "name": "api-submit-webapp",
+  "name": "verdex-exchange",
   "version": "1.0.0",
   "private": true,
-  "description": "Web app with a form that POSTs email/phone/pseudo to an API, with a modern console output.",
+  "description": "Verdex — a crypto-exchange landing page with a live swap calculator. Static site deployed on Vercel.",
   "scripts": {
     "dev": "vercel dev",
     "deploy": "vercel --prod"

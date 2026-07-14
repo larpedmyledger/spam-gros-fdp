@@ -1,161 +1,226 @@
-const form = document.getElementById("submit-form");
-const sendBtn = document.getElementById("send-btn");
-const startBtn = document.getElementById("start-btn");
-const stopBtn = document.getElementById("stop-btn");
-const clearBtn = document.getElementById("clear-btn");
-const consoleEl = document.getElementById("console");
+// Verdex — live swap calculator (demo).
+// Pricing uses public market data (CoinGecko simple/price). No real funds move.
 
-const MAX_COUNT = 1000000;
-const MIN_DELAY = 1;
-let running = false;
-let cancelRun = false;
+const COINS = [
+  { symbol: "BTC", name: "Bitcoin", id: "bitcoin", decimals: 6 },
+  { symbol: "ETH", name: "Ethereum", id: "ethereum", decimals: 5 },
+  { symbol: "USDT", name: "Tether", id: "tether", decimals: 2 },
+  { symbol: "USDC", name: "USD Coin", id: "usd-coin", decimals: 2 },
+  { symbol: "BNB", name: "BNB", id: "binancecoin", decimals: 4 },
+  { symbol: "SOL", name: "Solana", id: "solana", decimals: 4 },
+  { symbol: "XRP", name: "XRP", id: "ripple", decimals: 3 },
+  { symbol: "ADA", name: "Cardano", id: "cardano", decimals: 2 },
+  { symbol: "DOGE", name: "Dogecoin", id: "dogecoin", decimals: 2 },
+  { symbol: "LTC", name: "Litecoin", id: "litecoin", decimals: 4 },
+  { symbol: "MATIC", name: "Polygon", id: "matic-network", decimals: 2 },
+  { symbol: "XMR", name: "Monero", id: "monero", decimals: 4 },
+];
 
-function showEmptyState() {
-  consoleEl.innerHTML =
-    '<div class="console__empty">Console ready. Fill the form and click Send.</div>';
-}
-showEmptyState();
+const FEE_RATE = 0.005; // flat 0.5% service fee on the received amount
 
-function log(message, type = "muted", block) {
-  const empty = consoleEl.querySelector(".console__empty");
-  if (empty) empty.remove();
+// Fallback USD prices used if the live API is unavailable, so the demo always works.
+const FALLBACK_USD = {
+  bitcoin: 68000,
+  ethereum: 3500,
+  tether: 1,
+  "usd-coin": 1,
+  binancecoin: 580,
+  solana: 165,
+  ripple: 0.52,
+  cardano: 0.45,
+  dogecoin: 0.16,
+  litecoin: 85,
+  "matic-network": 0.72,
+  monero: 165,
+};
 
-  const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
-  const line = document.createElement("div");
-  line.className = `log ${type}`;
+let prices = { ...FALLBACK_USD };
+let usingLive = false;
 
-  const timeEl = document.createElement("span");
-  timeEl.className = "log__time";
-  timeEl.textContent = time;
+const bySymbol = Object.fromEntries(COINS.map((c) => [c.symbol, c]));
 
-  const bodyEl = document.createElement("span");
-  bodyEl.className = "log__body";
-  bodyEl.textContent = message;
-
-  if (block !== undefined) {
-    const pre = document.createElement("pre");
-    pre.textContent =
-      typeof block === "string" ? block : JSON.stringify(block, null, 2);
-    bodyEl.appendChild(pre);
-  }
-
-  line.appendChild(timeEl);
-  line.appendChild(bodyEl);
-  consoleEl.appendChild(line);
-  consoleEl.scrollTop = consoleEl.scrollHeight;
-}
-
-clearBtn.addEventListener("click", showEmptyState);
-
-function getPayload() {
-  return {
-    email: document.getElementById("email").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
-    pseudo: document.getElementById("pseudo").value.trim(),
-  };
+function fmt(num, decimals) {
+  if (!isFinite(num)) return "0";
+  return num.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: decimals,
+  });
 }
 
-async function sendRequest(payload, label) {
-  const prefix = label ? `${label} ` : "";
-  log(`${prefix}POST /api/submit`, "info");
-  log(`${prefix}Request body`, "muted", payload);
+function usd(num) {
+  return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
-  const started = performance.now();
+function fillSelect(select, selectedSymbol) {
+  select.innerHTML = COINS.map(
+    (c) => `<option value="${c.symbol}">${c.symbol}</option>`
+  ).join("");
+  select.value = selectedSymbol;
+}
 
+// Convert `amount` of `fromSym` into `toSym`, applying the fee to the output.
+function convert(amount, fromSym, toSym) {
+  const from = bySymbol[fromSym];
+  const to = bySymbol[toSym];
+  const fromUsd = prices[from.id] || FALLBACK_USD[from.id];
+  const toUsd = prices[to.id] || FALLBACK_USD[to.id];
+  const grossUsd = amount * fromUsd;
+  const grossOut = grossUsd / toUsd;
+  const fee = grossOut * FEE_RATE;
+  const net = grossOut - fee;
+  const rate = fromUsd / toUsd; // 1 fromSym = rate toSym (pre-fee)
+  return { grossUsd, grossOut, fee, net, rate, toDecimals: to.decimals };
+}
+
+async function fetchPrices() {
+  const ids = COINS.map((c) => c.id).join(",");
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`;
   try {
-    const res = await fetch("/api/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
+    const res = await fetch(url, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error("bad status " + res.status);
     const data = await res.json();
-    const elapsed = Math.round(performance.now() - started);
-
-    if (res.ok && data.ok) {
-      log(
-        `${prefix}Response ${data.status} ${data.statusText || ""} - ${data.durationMs ?? elapsed}ms`.trim(),
-        "success"
-      );
-    } else {
-      log(
-        `${prefix}Response ${data.status || res.status} - ${data.durationMs ?? elapsed}ms`,
-        "error"
-      );
+    let count = 0;
+    for (const c of COINS) {
+      if (data[c.id] && typeof data[c.id].usd === "number") {
+        prices[c.id] = data[c.id].usd;
+        count++;
+      }
     }
-
-    if (data.error) log(`${prefix}Error`, "error", data.error);
-    if (data.response !== undefined) log(`${prefix}Response body`, "muted", data.response);
-  } catch (err) {
-    log(`${prefix}Network error`, "error", err && err.message ? err.message : String(err));
+    usingLive = count > 0;
+  } catch (e) {
+    usingLive = false;
   }
 }
 
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (running) return;
+/* ---------- Hero quick-swap ---------- */
+const heroEls = {
+  fromAmount: document.getElementById("fromAmount"),
+  fromCoin: document.getElementById("fromCoin"),
+  toAmount: document.getElementById("toAmount"),
+  toCoin: document.getElementById("toCoin"),
+  rate: document.getElementById("heroRate"),
+  meta: document.getElementById("swapMeta"),
+  toggle: document.getElementById("swapDirection"),
+};
 
-  sendBtn.disabled = true;
-  sendBtn.classList.add("loading");
-  try {
-    await sendRequest(getPayload());
-  } finally {
-    sendBtn.disabled = false;
-    sendBtn.classList.remove("loading");
+function renderHero() {
+  const amount = parseFloat(heroEls.fromAmount.value) || 0;
+  const fromSym = heroEls.fromCoin.value;
+  const toSym = heroEls.toCoin.value;
+  if (fromSym === toSym) {
+    heroEls.toAmount.value = fmt(amount, bySymbol[toSym].decimals);
+    heroEls.rate.textContent = "1 : 1";
+    heroEls.meta.textContent = "Choose two different assets to swap.";
+    return;
   }
-});
-
-function setRunningState(isRunning) {
-  running = isRunning;
-  startBtn.disabled = isRunning;
-  startBtn.classList.toggle("loading", isRunning);
-  sendBtn.disabled = isRunning;
-  stopBtn.disabled = !isRunning;
+  const r = convert(amount, fromSym, toSym);
+  heroEls.toAmount.value = fmt(r.net, r.toDecimals);
+  heroEls.rate.textContent = `1 ${fromSym} ≈ ${fmt(r.rate, r.toDecimals)} ${toSym}`;
+  heroEls.meta.textContent = amount > 0
+    ? `${fmt(amount, bySymbol[fromSym].decimals)} ${fromSym} → ${fmt(r.net, r.toDecimals)} ${toSym} (after 0.5% fee)`
+    : "Enter an amount to see your quote.";
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* ---------- Calculator ---------- */
+const calcEls = {
+  fromAmount: document.getElementById("calcFromAmount"),
+  fromCoin: document.getElementById("calcFromCoin"),
+  toAmount: document.getElementById("calcToAmount"),
+  toCoin: document.getElementById("calcToCoin"),
+  toggle: document.getElementById("calcSwapDirection"),
+  chips: document.getElementById("calcChips"),
+  qRate: document.getElementById("qRate"),
+  qFee: document.getElementById("qFee"),
+  qSend: document.getElementById("qSend"),
+  qReceive: document.getElementById("qReceive"),
+  updated: document.getElementById("calcUpdated"),
+};
 
-startBtn.addEventListener("click", async () => {
-  if (running) return;
-
-  let count = parseInt(document.getElementById("count").value, 10);
-  let delay = parseInt(document.getElementById("delay").value, 10);
-
-  if (!Number.isFinite(count) || count < 1) count = 1;
-  if (count > MAX_COUNT) {
-    count = MAX_COUNT;
-    log(`Count clamped to hard cap of ${MAX_COUNT}`, "warn");
+function renderCalc() {
+  const amount = parseFloat(calcEls.fromAmount.value) || 0;
+  const fromSym = calcEls.fromCoin.value;
+  const toSym = calcEls.toCoin.value;
+  if (fromSym === toSym) {
+    calcEls.toAmount.value = fmt(amount, bySymbol[toSym].decimals);
+    calcEls.qRate.textContent = "1 : 1";
+    calcEls.qFee.textContent = "—";
+    calcEls.qSend.textContent = `${fmt(amount, bySymbol[fromSym].decimals)} ${fromSym}`;
+    calcEls.qReceive.textContent = `${fmt(amount, bySymbol[toSym].decimals)} ${toSym}`;
+    return;
   }
-  if (!Number.isFinite(delay) || delay < MIN_DELAY) {
-    delay = MIN_DELAY;
-    log(`Delay raised to minimum of ${MIN_DELAY}ms`, "warn");
-  }
+  const r = convert(amount, fromSym, toSym);
+  calcEls.toAmount.value = fmt(r.net, r.toDecimals);
+  calcEls.qRate.textContent = `1 ${fromSym} ≈ ${fmt(r.rate, r.toDecimals)} ${toSym}`;
+  calcEls.qFee.textContent = `${fmt(r.fee, r.toDecimals)} ${toSym} (${usd(r.grossUsd * FEE_RATE)})`;
+  calcEls.qSend.textContent = `${fmt(amount, bySymbol[fromSym].decimals)} ${fromSym} (${usd(r.grossUsd)})`;
+  calcEls.qReceive.textContent = `${fmt(r.net, r.toDecimals)} ${toSym}`;
+}
 
-  document.getElementById("count").value = count;
-  document.getElementById("delay").value = delay;
+function updateSource() {
+  const label = usingLive ? "Live market rates" : "Estimated rates (offline)";
+  const time = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  calcEls.updated.textContent = `${label} · updated ${time}`;
+}
 
-  cancelRun = false;
-  setRunningState(true);
-  log(`Starting bounded run: ${count} request(s), ${delay}ms apart`, "info");
+function renderAll() {
+  renderHero();
+  renderCalc();
+  updateSource();
+}
 
-  const payload = getPayload();
-  let done = 0;
+function swapPair(fromSel, toSel, render) {
+  const a = fromSel.value;
+  fromSel.value = toSel.value;
+  toSel.value = a;
+  render();
+}
 
-  for (let i = 1; i <= count; i++) {
-    if (cancelRun) break;
-    await sendRequest(payload, `[${i}/${count}]`);
-    done = i;
-    if (i < count && !cancelRun) await sleep(delay);
-  }
+function init() {
+  // Populate selects
+  fillSelect(heroEls.fromCoin, "ETH");
+  fillSelect(heroEls.toCoin, "USDT");
+  fillSelect(calcEls.fromCoin, "USDT");
+  fillSelect(calcEls.toCoin, "BTC");
 
-  setRunningState(false);
-  if (cancelRun) log(`Stopped after ${done} of ${count} request(s)`, "warn");
-  else log(`Run complete: ${done} request(s) sent`, "success");
-});
+  // Hero events
+  heroEls.fromAmount.addEventListener("input", renderHero);
+  heroEls.fromCoin.addEventListener("change", renderHero);
+  heroEls.toCoin.addEventListener("change", renderHero);
+  heroEls.toggle.addEventListener("click", () => swapPair(heroEls.fromCoin, heroEls.toCoin, renderHero));
 
-stopBtn.addEventListener("click", () => {
-  if (!running) return;
-  cancelRun = true;
-  stopBtn.disabled = true;
-  log("Stop requested - finishing current request...", "warn");
-});
+  // Calc events
+  calcEls.fromAmount.addEventListener("input", () => {
+    setActiveChip(null);
+    renderCalc();
+  });
+  calcEls.fromCoin.addEventListener("change", renderCalc);
+  calcEls.toCoin.addEventListener("change", renderCalc);
+  calcEls.toggle.addEventListener("click", () => swapPair(calcEls.fromCoin, calcEls.toCoin, renderCalc));
+
+  calcEls.chips.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-amt]");
+    if (!btn) return;
+    calcEls.fromAmount.value = btn.dataset.amt;
+    setActiveChip(btn);
+    renderCalc();
+  });
+
+  document.getElementById("startSwapBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    alert("This is a design demo — no real swap is executed.");
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  renderAll();
+
+  // Fetch live prices, then re-render and keep refreshing.
+  fetchPrices().then(renderAll);
+  setInterval(() => fetchPrices().then(renderAll), 30000);
+}
+
+function setActiveChip(activeBtn) {
+  calcEls.chips.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === activeBtn));
+}
+
+document.addEventListener("DOMContentLoaded", init);
